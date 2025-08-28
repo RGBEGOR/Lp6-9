@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" href="images/logo1.png" type="images/png">
+  <title>КУЛЬТУРНАЯ ЖИЗНЬ В ЭПОХУ ШЕЙБАНИДОВ</title>
+
+  <!-- ========== ФИКСИРОВАННАЯ ТЁМНАЯ ТЕМА (ЗОЛОТОЙ АКЦЕНТ) ========== -->
+  <style>
+    :root{
+      --text:       #E8EEF6;                 /* базовый цвет текста/иконок */
+      --axis:       rgba(255,255,255,.28);   /* линии/точки на осях */
+      --accent:     #D4AF37;                 /* золото */
+      --page-bg:    #0F1C2E;                 /* глубокий тёмно-синий фон */
+      --card-bg:    #14263B;                 /* фон карточек */
+      --bar-offset: clamp(110px, 12vw, 200px);
+      --card-w:     min(880px, 90vw);
+      --shadow:     0 8px 26px rgba(0,0,0,.35);
+      --logo-size:  56px;
+    }
+
+    /* ========== БАЗОВЫЕ СТИЛИ ========== */
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{
+      font-family:"Segoe UI","Roboto","Helvetica Neue",sans-serif;
+      -webkit-font-smoothing:antialiased;
+      background:var(--page-bg);
+      color:var(--text);
+      overflow-x:hidden;
+      scroll-snap-type:y mandatory;
+      line-height:1.6;
+    }
+
+    /* общий левый отступ, чтобы контент не наползал на вертикальную ось */
+    .offset-left{padding-left:calc(var(--bar-offset) + 60px);} 
+    @media(max-width:700px){.offset-left{padding-left:0;}}
+
+    /* ---------- BRAND ЛОГО ---------- */
+    .brand-logo{position:fixed;top:18px;right:20px;z-index:1100;width:var(--logo-size);height:var(--logo-size);display:inline-block;opacity:.95;user-select:none;}
+    .brand-logo img{width:100%;height:100%;object-fit:contain;image-rendering:-webkit-optimize-contrast;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));}
+    @media (max-width:700px){:root{--logo-size:44px;}}
+
+    /* ---------- HEADER ---------- */
+    header{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:1rem;padding:0 1.5rem;}
+    header h1{font-size:clamp(2.2rem,6vw,4rem);font-weight:700;animation:fadeSlide .8s .05s both;text-shadow:0 1px 0 rgba(0,0,0,.25);} 
+    header p{font-size:1.1rem;max-width:780px;opacity:.9;animation:fadeSlide .8s .15s both;}
+    @keyframes fadeSlide{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+
+    /* ---------- ВЕРТИКАЛЬНАЯ ОСЬ + ЛЕНТА МЕТОК ---------- */
+    .timeline::before{content:"";position:fixed;left:var(--bar-offset);top:0;bottom:0;width:5px;background:var(--axis);z-index:10;}
+    .vt-track{position:fixed;left:calc(var(--bar-offset) + 28px);top:110px;display:flex;flex-direction:column;gap:2rem;z-index:20;}
+    .vt-item{position:relative;border:none;background:none;cursor:pointer;font-size:1.2rem;font-weight:800;color:var(--text);opacity:.45;transition:opacity .3s,transform .3s;padding-left:20px;text-align:left;text-shadow:0 1px 0 rgba(0,0,0,.2);} 
+    .vt-item::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:var(--axis);transition:transform .3s,background .3s,opacity .3s;opacity:.7;}
+    .vt-item.active{opacity:1;transform:translateX(2px);} 
+    .vt-item.active::before{background:var(--accent);transform:translateY(-50%) scale(1.35);opacity:1;}
+
+    /* ---------- СЕКЦИИ ---------- */
+    .timeline-item{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;scroll-snap-align:start;opacity:0;transform:translateY(60px) scale(.92);transition:opacity .8s,transform 1s cubic-bezier(.22,.61,.36,1);perspective:1200px;padding:0 1rem;}
+    .timeline-item.active{opacity:1;transform:translateY(0) scale(1);} 
+
+    /* ---------- FLIP-КАРТОЧКА ---------- */
+    .flip-card{width:var(--card-w);cursor:pointer;perspective:1200px;}
+    .flip-card-inner{width:100%;position:relative;transform-style:preserve-3d;transition:transform .8s;display:grid;}
+    .flip-card.flipped .flip-card-inner{transform:rotateY(180deg);} 
+
+    .flip-face{grid-area:1/1;backface-visibility:hidden;border-radius:24px;background:var(--card-bg);color:var(--text);box-shadow:var(--shadow);padding:3rem 2rem;display:flex;flex-direction:column;align-items:center;text-align:center;}
+    .flip-back{transform:rotateY(180deg);} 
+    .flip-back-content{display:flex;flex-direction:column;align-items:center;gap:1rem;}
+    .flip-back img{width:100%;max-width:520px;border-radius:18px;box-shadow:var(--shadow);} 
+    .flip-back p{font-size:1.15rem;}
+
+    .year-badge{position:absolute;top:-2rem;left:50%;transform:translate(-50%,-50%);background:var(--accent);color:#0E0E0E;font-size:1.05rem;font-weight:900;padding:.55rem 1.2rem;border-radius:999px;box-shadow:0 4px 15px rgba(0,0,0,.35);} 
+    .slide-img{width:100%;max-width:520px;border-radius:20px;margin-bottom:1.6rem;object-fit:cover;box-shadow:var(--shadow);} 
+    .flip-face h2{font-size:clamp(1.6rem,4.2vw,2.4rem);margin-bottom:.9rem;word-break:break-word;text-shadow:0 1px 0 rgba(0,0,0,.25);} 
+    .flip-face p{font-size:1.15rem;opacity:.95;}
+
+    /* ---------- НИЖНЯЯ ЛЕНТА ---------- */
+    .bottom-timeline{position:fixed;bottom:0;left:0;right:0;background:#0c1827;border-top:1px solid rgba(255,255,255,.08);padding:.8rem .5rem;display:flex;justify-content:center;align-items:center;z-index:999;backdrop-filter:saturate(120%) blur(2px);} 
+    .bt-track{display:flex;gap:1.2rem;overflow-x:auto;position:relative;scrollbar-width:none;}
+    .bt-track::-webkit-scrollbar{display:none;}
+    .bt-item{font-size:1.05rem;font-weight:800;cursor:pointer;color:var(--text);opacity:.45;white-space:nowrap;transition:opacity .3s,transform .3s;text-shadow:0 1px 0 rgba(0,0,0,.25);} 
+    .bt-item.active{opacity:1;transform:scale(1.15);} 
+    .bt-progress{position:absolute;bottom:-3px;left:0;height:4px;background:var(--accent);transition:width .45s;}
+
+    /* ---------- АДАПТИВ ---------- */
+    @media(max-width:1024px){.vt-item{font-size:1.05rem;}.flip-face{padding:2.5rem 1.8rem;}}
+    @media(max-width:700px){:root{--bar-offset:50px;} .timeline::before{display:none;} .vt-track{display:none;} .flip-face{padding:2rem 1.3rem;} .slide-img{max-width:100%;} .bt-item{font-size:0.98rem;} header h1{font-size:clamp(1.8rem,7vw,3rem);} }
+  </style>
+</head>
+
+<body>
+  <!-- Логотип в правом верхнем углу (фиксированный) -->
+  <a class="brand-logo" href="" title="На главную">
+    <img src="images/LOGO.png" alt="Логотип">
+  </a>
+
+  <!-- ---------- HEADER ---------- -->
+  <header class="offset-left">
+    <h1>КУЛЬТУРНАЯ ЖИЗНЬ В ЭПОХУ ШЕЙБАНИДОВ</h1>
+    <p>Нажмите на карточку, чтобы перевернуть её и раскрыть скрытый факт или иллюстрацию.</p>
+  </header>
+
+  <!-- Вертикальная лента меток (по названиям секций) -->
+  <nav class="vt-track" id="vtTrack"></nav>
+
+  <!-- ========== ОСНОВНОЙ ТАЙМЛАЙН ========== -->
+  <main class="timeline offset-left">
+
+    <!-- Введение -->
+    <section class="timeline-item" data-label="Введение">
+      <div class="flip-card"><div class="flip-card-inner">
+        <div class="flip-face">
+          <span class="year-badge">Введение</span>
+          <img class="slide-img" src="images/K1.png" alt="Введение">
+          <h2>Введение</h2>
+          <p>Культурная жизнь при Шейбанидах охватила науку, литературу, архитектуру, искусство и образование.</p>
+        </div>
+        <div class="flip-face flip-back">
+          <div class="flip-back-content">
+            <p>Особую роль в расцвете культуры сыграли правители, меценаты и реформаторы своего времени.</p>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- Литература и переводы -->
+    <section class="timeline-item" data-label="Литература и переводы">
+      <div class="flip-card"><div class="flip-card-inner">
+        <div class="flip-face">
+          <span class="year-badge">Литература и переводы</span>
+          <img class="slide-img" src="images/K2.png" alt="Литература и переводы">
+          <h2>Литература и переводы</h2>
+          <p>Создавались поэмы, газели, исторические труды. Переводились книги с персидского и монгольского.</p>
+        </div>
+        <div class="flip-face flip-back">
+          <div class="flip-back-content">
+            <p>Шейбани-хан покровительствовал переводу «Зафар-наме», развивая узбекскую литературу.</p>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- Архитектура -->
+    <section class="timeline-item" data-label="Архитектура">
+      <div class="flip-card"><div class="flip-card-inner">
+        <div class="flip-face">
+          <span class="year-badge">Архитектура</span>
+          <img class="slide-img" src="images/K3.png" alt="Архитектура">
+          <h2>Архитектура</h2>
+          <p>Построены сотни медресе, мечетей, ханака, бань и мостов в крупнейших городах региона.</p>
+        </div>
+        <div class="flip-face flip-back">
+          <div class="flip-back-content">
+            <p>Примеры: медресе Мир-Араб, Кукельдаш, мечеть Шейбани-хана, укрепления Бухары и Балха.</p>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- Миниатюры и искусство -->
+    <section class="timeline-item" data-label="Миниатюры и искусство">
+      <div class="flip-card"><div class="flip-card-inner">
+        <div class="flip-face">
+          <span class="year-badge">Миниатюры и искусство</span>
+          <img class="slide-img" src="images/K4.png" alt="Миниатюры и искусство">
+          <h2>Миниатюры и искусство</h2>
+          <p>Развивались портреты, изображались простые люди, миниатюры украшали рукописи.</p>
+        </div>
+        <div class="flip-face flip-back">
+          <div class="flip-back-content">
+            <p>Отмечается влияние стилей Ирана и Индии; применялись золото, изящные орнаменты и сюжетные сцены.</p>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- Образование и медресе -->
+    <section class="timeline-item" data-label="Образование и медресе">
+      <div class="flip-card"><div class="flip-card-inner">
+        <div class="flip-face">
+          <span class="year-badge">Образование и медресе</span>
+          <img class="slide-img" src="images/K5.png" alt="Образование и медресе">
+          <h2>Образование и медресе</h2>
+          <p>Введена многоступенчатая система образования; медресе стали центрами науки и религии.</p>
+        </div>
+        <div class="flip-face flip-back">
+          <div class="flip-back-content">
+            <p>26 лет полного обучения: начальная школа, затем три ступени медресе по 8 лет.</p>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- Наука и медицина -->
+    <section class="timeline-item" data-label="Наука и медицина">
+      <div class="flip-card"><div class="flip-card-inner">
+        <div class="flip-face">
+          <span class="year-badge">Наука и медицина</span>
+          <img class="slide-img" src="images/K6.png" alt="Наука и медицина">
+          <h2>Наука и медицина</h2>
+          <p>Развивались астрономия, математика, медицина; создавались трактаты и учебные пособия.</p>
+        </div>
+        <div class="flip-face flip-back">
+          <div class="flip-back-content">
+            <p>Султан Али — «Дастур ал-илож»; Мухаммад Юсуф — труды о лихорадке и сосудистых болезнях.</p>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- Библиотеки и рукописи -->
+    <section class="timeline-item" data-label="Библиотеки и рукописи">
+      <div class="flip-card"><div class="flip-card-inner">
+        <div class="flip-face">
+          <span class="year-badge">Библиотеки и рукописи</span>
+          <img class="slide-img" src="images/K7.png" alt="Библиотеки и рукописи">
+          <h2>Библиотеки и рукописи</h2>
+          <p>Создавались каллиграфические рукописи, украшенные миниатюрами; развивались библиотечные фонды.</p>
+        </div>
+        <div class="flip-face flip-back">
+          <div class="flip-back-content">
+            <p>Библиотека Абдулазиз-хана в Бухаре славилась мастерами-каллиграфами и переписчиками.</p>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- Правители — меценаты -->
+    <section class="timeline-item" data-label="Правители — меценаты">
+      <div class="flip-card"><div class="flip-card-inner">
+        <div class="flip-face">
+          <span class="year-badge">Правители — меценаты</span>
+          <img class="slide-img" src="images/K8.png" alt="Правители — меценаты">
+          <h2>Правители — меценаты</h2>
+          <p>Шейбани-хан, Убайдулла-хан и Абдулла-хан II сами писали стихи и поддерживали искусство и науку.</p>
+        </div>
+        <div class="flip-face flip-back">
+          <div class="flip-back-content">
+            <p>Организовывали научные собрания, финансировали строительство и культурные проекты.</p>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- Заключение -->
+    <section class="timeline-item" data-label="Заключение">
+      <div class="flip-card"><div class="flip-card-inner">
+        <div class="flip-face">
+          <span class="year-badge">Заключение</span>
+          <h2>Заключение</h2>
+          <p>Культурное наследие эпохи Шейбанидов — пример расцвета искусства, науки и просвещения.</p>
+        </div>
+        <div class="flip-face flip-back">
+          <div class="flip-back-content">
+            <p>Созданные в XVI веке памятники и рукописи до сих пор вдохновляют современников.</p>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+  </main>
+
+  <!-- ---------- НИЖНЯЯ НАВИГАЦИЯ ---------- -->
+  <footer class="bottom-timeline">
+    <div class="bt-track" id="btTrack"></div>
+    <div class="bt-progress" id="btProgress"></div>
+  </footer>
+
+  <!-- ========== SCRIPTS (динамическая навигация, flip, observer) ========== -->
+  <script>
+    const items   = [...document.querySelectorAll('.timeline-item')];
+    const vtTrack = document.getElementById('vtTrack');
+    const btTrack = document.getElementById('btTrack');
+    const prog    = document.getElementById('btProgress');
+
+    /* --- ДИНАМИЧЕСКАЯ НАВИГАЦИЯ (по data-label) --- */
+    items.forEach(it=>{
+      const lbl = it.dataset.label || 'Раздел';
+
+      const v=document.createElement('button');
+      v.className='vt-item';v.textContent=lbl;
+      v.onclick=()=>it.scrollIntoView({behavior:'smooth'});
+      vtTrack.appendChild(v);
+
+      const b=document.createElement('span');
+      b.className='bt-item';b.textContent=lbl;
+      b.onclick=()=>it.scrollIntoView({behavior:'smooth'});
+      btTrack.appendChild(b);
+    });
+    const vtItems=[...document.querySelectorAll('.vt-item')];
+    const btItems=[...document.querySelectorAll('.bt-item')];
+
+    function activate(i){
+      vtItems.forEach((el,idx)=>el.classList.toggle('active',idx===i));
+      btItems.forEach((el,idx)=>el.classList.toggle('active',idx===i));
+
+      const target=btItems[i];
+      const trackRect=btTrack.getBoundingClientRect();
+      const center=target.getBoundingClientRect().left+target.offsetWidth/2;
+      prog.style.width=Math.max(center-trackRect.left,0)+'px';
+      btTrack.scrollTo({left:target.offsetLeft-60,behavior:'smooth'});
+    }
+
+    /* --- OBSERVER --- */
+    const obs=new IntersectionObserver(entries=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          const idx=items.indexOf(e.target);
+          e.target.classList.add('active');
+          activate(idx);
+        }
+      });
+    },{threshold:.55});
+    items.forEach(sec=>obs.observe(sec));
+
+    /* --- FLIP-клик --- */
+    addEventListener('click',e=>{
+      const card=e.target.closest('.flip-card');
+      if(card) card.classList.toggle('flipped');
+    });
+
+    /* --- RESIZE --- */
+    addEventListener('resize',()=>{
+      const idx=items.findIndex(sec=>sec.classList.contains('active'));
+      if(idx>=0) activate(idx);
+    });
+
+    /* --- INIT --- */
+    activate(0);
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
